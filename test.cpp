@@ -1,5 +1,6 @@
 
 #include "LZ77.h"
+#include "FileIO.h"
 
 #include <iostream>
 #include <vector>
@@ -10,21 +11,6 @@
 #include <fstream>
 
 using namespace std;
-
-vector<uint8_t> readFile(const string& filename) {
-    ifstream file(filename, ios::binary);
-
-    if (!file) {
-        throw runtime_error("Cannot open file: " + filename);
-    }
-
-    vector<uint8_t> data(
-        (istreambuf_iterator<char>(file)),
-        istreambuf_iterator<char>()
-    );
-
-    return data;
-}
 
 void testLZ77(
     const string& name,
@@ -49,6 +35,8 @@ void testCompressor(
     const vector<uint8_t>& original
 ) {
     LZ77 lzcompressor;
+
+
     // add huffman encoder here
     auto compressed = lzcompressor.lz77Encode(original);
     // add huffmand decoder here
@@ -66,6 +54,8 @@ void testCompressor(
 }
 
 void runTests() {
+    FileIO io;
+
     cout << "\n=== LZ77 Tests ===\n";
 
     testLZ77("Empty", {});
@@ -94,19 +84,19 @@ void runTests() {
     );
 
     testLZ77("File read 1 : lz77_test_120KB.txt" ,{
-        readFile("lz77_test_120KB.txt")
+        io.readFile("lz77_test_120KB.txt")
     });
 
     testLZ77("File read 2 : alice29.txt" ,{
-        readFile("cantrbry/alice29.txt")
+        io.readFile("cantrbry/alice29.txt")
     });
 
     testLZ77("File read 3 : cp.html" ,{
-        readFile("cantrbry/cp.html")
+        io.readFile("cantrbry/cp.html")
     });
 
     testLZ77("File read 3 : kennedy.xls" ,{
-        readFile("cantrbry/kennedy.xls")
+        io.readFile("cantrbry/kennedy.xls")
     });
 
     cout << "=== All LZ77 tests passed ===\n\n";
