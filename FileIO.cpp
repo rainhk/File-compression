@@ -68,7 +68,7 @@ string FileIO::readHeader(vector<uint8_t>& data){
     data.resize(headerStart);
     return header;
 }
-vector<u_int8_t> FileIO::writeHeader(vector<uint8_t>& data){
+vector<uint8_t> FileIO::writeHeader(vector<uint8_t>& data){
     data.insert(data.end(), fname.begin(), fname.end());
     data.push_back(static_cast<uint8_t>(fname.size())); 
     return data;

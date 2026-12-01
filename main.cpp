@@ -1,156 +1,89 @@
-// LZ77 -> huffman -> zip -> huffman -> LZ77
 // g++ -std=c++17 *.cpp -o compressor
-// ./compressor
+// ./compressor --test
 
 #include <iostream>
-#include <fstream>
 #include <string>
 #include <filesystem>
 #include "LZ77.h"
+#include "Huffman.h"
 #include "FileIO.h"
 #include "test.h"
 
 using namespace std;
 
-int main() {
-    LZ77 lzcompressor;
-
+int main(int argc, char* argv[]) {
     try {
-    runTests();
+        if (argc > 1 && string(argv[1]) == "--test") {
+            runTests();
+            return 0;
+        }
 
+        string action;
+        cout << "Lossless Compression Tool\n"
+             << "1. Compress\n2. Decompress\n3. Exit\nChoice: ";
+        getline(cin, action);
+        if (action == "3") {
+            return 0;
+        }
+        if (action != "1" && action != "2") {
+            cerr << "Invalid operation.\n";
+            return 1;
+        }
+
+        string method;
+        cout << "1. Huffman\n2. Hybrid (LZ77 + Huffman)\nMethod: ";
+        getline(cin, method);
+        if (method != "1" && method != "2") {
+            cerr << "Invalid method.\n";
+            return 1;
+        }
+
+        string inputPath;
+        cout << "File path: ";
+        getline(cin, inputPath);
+
+        FileIO io;
+        vector<uint8_t> data = io.readFile(inputPath);
+        filesystem::path path(inputPath);
+        filesystem::path outputPath;
+        if (action == "1") {
+            string filename = path.stem().string();
+            if (method == "1") {
+                filename += ".huffzip";
+            } else {
+                filename += ".hybridzip";
+            }
+            outputPath = path.parent_path() / filename;
+        } else {
+            string filename = io.readHeader(data);
+            outputPath = path.parent_path() / filename;
+        }
+
+        if (filesystem::exists(filesystem::symlink_status(outputPath))) {
+            cerr << "Output already exists: " << outputPath.string() << '\n';
+            return 1;
+        }
+
+        Huffman huffman;
+        LZ77 lz77;
+        if (action == "1") {
+            if (method == "2") {
+                data = lz77.lz77Encode(data);
+            }
+            data = huffman.huffmanEncode(data);
+            io.writeHeader(data);
+        } else {
+            data = huffman.huffmanDecode(data);
+            if (method == "2") {
+                data = lz77.lz77Decode(data);
+            }
+        }
+
+        io.writeFile(outputPath.string(), data);
+        cout << "Written: " << outputPath.string() << '\n';
     } catch (const exception& e) {
         cerr << "[FAIL] " << e.what() << '\n';
         return 1;
     }
-
     return 0;
-
 }
-
-// vector<uint8_t> huffmanCompress(vector<uint8_t> input){
-//     vector<uint8_t> output;
-    
-
-//     return output;
-// }
-
-// vector<uint8_t> hybridCompress(vector<uint8_t> input){
-//     vector<uint8_t> output;
-
-//     LZ77 lzcompressor;
-//     output = lzcompressor.lz77Encode(input);
-//     return output;
-// }
-
-// vector<uint8_t> huffmanDecompress(vector<uint8_t> input){
-//     vector<uint8_t> output;
-//     return output;
-// }
-
-// vector<uint8_t> hybridDecompress(vector<uint8_t> input){
-//     vector<uint8_t> output;
-
-//     LZ77 lzcompressor;
-//     output = lzcompressor.lz77Decode(input);
-//     return output;
-// }
-
-// int main() {
-//     string action;
-//     string method;
-//     string inputPath;
-//     FileIO io;
-
-//     cout << "===================================\n";
-//     cout << "     Lossless Compression Tool\n";
-//     cout << "===================================\n\n";
-
-//     cout << "This tool supports any file type.\n";
-//     cout << "Supported methods: Huffman, Hybrid\n\n";
-
-//     cout << "Select an operation:\n";
-//     cout << "1. Compress\n";
-//     cout << "2. Decompress\n";
-//     cout << "3. Exit\n";
-
-//     cout << "\nEnter your choice: ";
-//     getline(cin, action);
-
-//     if (action == "3") {
-//         return 0;
-//     }
-
-//     if (action != "1" && action != "2") {
-//         cerr << "Invalid operation.\n";
-//         return 1;
-//     }
-
-//     cout << "\nSelect a compression method:\n";
-//     cout << "1. Huffman\n";
-//     cout << "2. Hybrid (Huffman + LZ77)\n";
-
-//     cout << "\nEnter your choice: ";
-//     getline(cin, method);
-
-//     if (method != "1" && method != "2" && method != "3") {
-//         cerr << "Invalid method.\n";
-//         return 1;
-//     }
-
-//     cout << "\nEnter your file path: ";
-//     getline(cin, inputPath);
-
-//     if (!filesystem::is_regular_file(inputPath)) {
-//         cerr << "Invalid file path.\n";
-//         return 1;
-//     }
-
-//     cout << "\nFile selected: " << inputPath << endl;
-
-//     vector<uint8_t> data = io.readFile(inputPath);
-
-//     filesystem::path path(inputPath);
-
-//     string directory = path.parent_path().string();
-//     string filename = path.filename().string();
-//     string filenameNoExt = path.stem().string();
-
-//     cout << "Directory: " << directory << endl;
-//     cout << "Filename: " << filename << endl;
-
-//     vector<uint8_t> result;
-//     string outputPath;
-//     string fileName;
-
-//     if (action == "1") {
-//         if (method == "1") {
-//             result = huffmanCompress(data);
-//             result = io.writeHeader(result);
-//             outputPath = directory + "/" + filenameNoExt + ".huffzip";
-//             io.writeFile(outputPath, result);
-            
-//         }
-//         else if (method == "2") {
-//             result = hybridCompress(data);
-//             result = io.writeHeader(result);
-//             outputPath = directory + "/" + filenameNoExt + ".hybridzip";
-//             io.writeFile(outputPath, result);
-//         }
-//     }
-//     else if (action == "2") {
-//         if (method == "1") {
-//             fileName = io.readHeader(data);
-//             result = hybridDecompress(data);
-//             outputPath = directory + "/" + fileName;
-//             io.writeFile(outputPath, result);
-//         }
-//         else if (method == "2") {
-//             fileName = io.readHeader(data);
-//             result = hybridDecompress(data);
-//             outputPath = directory + "/" + fileName;
-//             io.writeFile(outputPath, result);
-//         }
-//     }
-
-//     return 0;
-// }

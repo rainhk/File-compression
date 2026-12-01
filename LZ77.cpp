@@ -3,6 +3,7 @@
 using namespace std;
 
 std::vector<uint8_t> LZ77::lz77Encode(const std::vector<uint8_t>& input){
+    start = 0; // Each input needs a fresh search window.
     // 반복적으로 나오는 문자열을 압축핢..
     // Lookahead Buffer와 Search Buffer
     // Search Buffer | Lookahead Buffer

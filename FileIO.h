@@ -1,3 +1,6 @@
+#pragma once
+#include <vector>
+#include <cstdint>
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -16,7 +19,7 @@ public:
     void writeFile(const string& outputPath,
                const vector<uint8_t>& data);
     string readHeader(vector<uint8_t>& data);
-    vector<u_int8_t> writeHeader(vector<uint8_t>& data);
+    vector<uint8_t> writeHeader(vector<uint8_t>& data);
 };
 
 
